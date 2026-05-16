@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Speaking Part 2 — Рандомайзер</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg:        #f0ede8;
+      --surface:   #ffffff;
+      --ink:       #1a1814;
+      --muted:     #7a7570;
+      --accent:    #2d6a4f;
+      --accent-lt: #52b788;
+      --accent-bg: #d8f3dc;
+      --warn:      #e07b2a;
+      --warn-bg:   #fef0e3;
+      --speak:     #2563eb;
+      --speak-bg:  #dbeafe;
+      --red:       #dc2626;
+      --red-bg:    #fee2e2;
+      --done:      #6b7280;
+      --shadow-sm: 0 2px 8px rgba(0,0,0,.07);
+      --shadow-lg: 0 20px 60px rgba(0,0,0,.14);
+      --r: 18px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 36px 20px 60px;
+      color: var(--ink);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+    }
+
+    header { text-align: center; margin-bottom: 32px; }
+
+    .badge {
+      display: inline-block;
+      font-size: .72rem; font-weight: 500; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--accent); background: var(--accent-bg);
+      padding: 5px 14px; border-radius: 99px; margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.7rem, 5vw, 2.6rem);
+      line-height: 1.15; color: var(--ink); letter-spacing: -.01em;
+    }
+
+    .subtitle { margin-top: 8px; color: var(--muted); font-size: .9rem; }
+
+    /* ── LAYOUT ── */
+    .main-layout {
+      width: 100%; max-width: 920px;
+      display: flex; gap: 20px; align-items: flex-start;
+    }
+
+    .card-wrap { flex: 1; min-width: 0; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface); border-radius: var(--r);
+      box-shadow: var(--shadow-lg);
+      padding: 40px 38px 36px;
+      min-height: 260px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+      transition: transform .3s ease, box-shadow .3s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 28px 70px rgba(0,0,0,.17); }
+    .card::before {
+      content: ''; position: absolute; top: 0; right: 0;
+      width: 130px; height: 130px;
+      background: radial-gradient(circle at top right, var(--accent-bg) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .card-label {
+      font-size: .72rem; font-weight: 500; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 18px;
+    }
+
+    .card-topic {
+      flex: 1; display: flex; flex-direction: column; gap: 12px;
+      transition: opacity .12s ease;
+    }
+    .card-topic.flash { opacity: .25; }
+
+    .topic-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+      font-weight: 600; line-height: 1.35; color: var(--ink);
+    }
+
+    .topic-bullets { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+    .topic-bullets li {
+      font-size: .84rem; color: var(--muted); line-height: 1.6;
+      padding-left: 14px; position: relative;
+    }
+    .topic-bullets li::before {
+      content: '·'; position: absolute; left: 0;
+      color: var(--accent-lt); font-weight: 700; font-size: 1.1rem; line-height: 1.4;
+    }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 24px; padding-top: 18px; border-top: 1px solid #ede9e3;
+    }
+    .count-badge { font-size: .78rem; color: var(--muted); }
+    .count-badge span { font-weight: 600; color: var(--ink); }
+    .part-tag {
+      font-size: .7rem; font-weight: 500; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--muted);
+      background: var(--bg); padding: 4px 12px; border-radius: 99px;
+    }
+
+    /* ── TIMER PANEL ── */
+    .timer-panel {
+      width: 210px; flex-shrink: 0;
+      display: flex; flex-direction: column; gap: 12px;
+      opacity: 0; transform: translateX(12px);
+      transition: opacity .4s ease, transform .4s ease;
+      pointer-events: none;
+    }
+    .timer-panel.visible { opacity: 1; transform: translateX(0); pointer-events: auto; }
+
+    .timer-card {
+      background: var(--surface); border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      padding: 18px 16px 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      border: 2px solid transparent;
+      transition: border-color .3s, background .3s;
+    }
+    .timer-card.active-read  { border-color: var(--warn);   background: #fffaf5; }
+    .timer-card.active-prep  { border-color: var(--accent); background: #f7fdf9; }
+    .timer-card.active-speak { border-color: var(--speak);  background: #f0f6ff; }
+    .timer-card.done-phase   { border-color: #e0ddd8; background: #fafafa; }
+
+    .timer-phase-label {
+      font-size: .68rem; font-weight: 600; letter-spacing: .13em; text-transform: uppercase;
+    }
+    .timer-card.active-read  .timer-phase-label { color: var(--warn); }
+    .timer-card.active-prep  .timer-phase-label { color: var(--accent); }
+    .timer-card.active-speak .timer-phase-label { color: var(--speak); }
+    .timer-card.done-phase   .timer-phase-label { color: var(--done); }
+
+    .ring-wrap { position: relative; width: 90px; height: 90px; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-bg   { fill: none; stroke: #ede9e3; stroke-width: 6; }
+    .ring-fill { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset .9s linear, stroke .3s; }
+    .timer-card.active-read  .ring-fill { stroke: var(--warn); }
+    .timer-card.active-prep  .ring-fill { stroke: var(--accent); }
+    .timer-card.active-speak .ring-fill { stroke: var(--speak); }
+    .timer-card.done-phase   .ring-fill { stroke: #ccc; }
+
+    .ring-time {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    }
+    .ring-digits {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem; font-weight: 700; line-height: 1;
+    }
+    .timer-card.active-read  .ring-digits { color: var(--warn); }
+    .timer-card.active-prep  .ring-digits { color: var(--accent); }
+    .timer-card.active-speak .ring-digits { color: var(--speak); }
+    .timer-card.done-phase   .ring-digits { color: var(--done); }
+    .ring-sub { font-size: .6rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+
+    .timer-desc { font-size: .76rem; color: var(--muted); text-align: center; line-height: 1.5; }
+
+    @keyframes pulse-speak {
+      0%   { box-shadow: 0 0 0 0 rgba(37,99,235,.4); }
+      70%  { box-shadow: 0 0 0 14px rgba(37,99,235,0); }
+      100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); }
+    }
+    .timer-card.pulse { animation: pulse-speak .7s ease; }
+
+    /* ── RECORDING PANEL ── */
+    .rec-panel {
+      background: var(--surface); border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      padding: 14px 16px;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      border: 2px solid #e0ddd8;
+      opacity: 0; transition: opacity .3s;
+    }
+    .rec-panel.visible { opacity: 1; }
+
+    .rec-btn {
+      width: 100%; padding: 9px 12px;
+      border: none; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif; font-size: .8rem; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background .2s, transform .1s;
+    }
+    .rec-btn:active { transform: scale(.97); }
+
+    .rec-btn.start { background: var(--red-bg); color: var(--red); }
+    .rec-btn.stop  { background: var(--red);    color: #fff;       }
+    .rec-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    .rec-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--red); flex-shrink: 0;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+    .rec-status { font-size: .72rem; color: var(--muted); text-align: center; }
+
+    /* ── TRANSCRIPT BOX ── */
+    .transcript-section {
+      width: 100%; max-width: 920px; margin-top: 20px;
+      display: none;
+    }
+    .transcript-section.visible { display: block; }
+
+    .transcript-box {
+      background: var(--surface); border-radius: var(--r);
+      box-shadow: var(--shadow-sm);
+      padding: 24px 28px;
+    }
+
+    .transcript-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .transcript-title {
+      font-size: .72rem; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--speak);
+    }
+    .transcript-copy {
+      font-size: .75rem; font-weight: 500; color: var(--muted);
+      background: var(--bg); border: none; border-radius: 8px;
+      padding: 5px 12px; cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .transcript-copy:hover { background: var(--speak-bg); color: var(--speak); }
+
+    .transcript-text {
+      font-size: .95rem; line-height: 1.75; color: var(--ink);
+      min-height: 60px;
+      white-space: pre-wrap;
+    }
+    .transcript-text .interim { color: var(--muted); font-style: italic; }
+
+    .transcript-note {
+      margin-top: 10px; font-size: .75rem; color: var(--muted);
+    }
+
+    /* ── MAIN BUTTON ── */
+    .btn-wrap { width: 100%; max-width: 920px; margin-top: 20px; }
+
+    .btn {
+      width: 100%; padding: 17px 24px;
+      background: var(--accent); color: #fff;
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500;
+      letter-spacing: .04em; border: none; border-radius: var(--r);
+      cursor: pointer; position: relative; overflow: hidden;
+      box-shadow: 0 4px 20px rgba(45,106,79,.35);
+      transition: background .2s, transform .15s, box-shadow .2s;
+    }
+    .btn::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+    .btn:hover:not(:disabled) { background: #236040; transform: translateY(-2px); box-shadow: 0 8px 28px rgba(45,106,79,.45); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { background: #b0c4ba; cursor: not-allowed; box-shadow: none; }
+
+    .dots { display: none; gap: 5px; justify-content: center; align-items: center; }
+    .dots span { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: bounce .6s infinite alternate; }
+    .dots span:nth-child(2) { animation-delay: .15s; }
+    .dots span:nth-child(3) { animation-delay: .30s; }
+    @keyframes bounce { from { transform: translateY(0); opacity: .6; } to { transform: translateY(-5px); opacity: 1; } }
+    .btn.spinning .btn-label { display: none; }
+    .btn.spinning .dots { display: flex; }
+
+    /* ── PROGRESS ── */
+    .progress-bar {
+      width: 100%; max-width: 920px; height: 3px;
+      background: #ddd8d0; border-radius: 99px; margin-top: 20px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-lt), var(--accent));
+      border-radius: 99px; transition: width .4s ease;
+    }
+
+    /* ── HISTORY ── */
+    .history-section { width: 100%; max-width: 920px; margin-top: 28px; }
+    .history-title { font-size: .7rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .history-list { display: flex; flex-direction: column; gap: 7px; }
+    .history-item {
+      background: var(--surface); border-radius: 10px; padding: 9px 16px;
+      font-size: .84rem; color: var(--muted); box-shadow: var(--shadow-sm);
+      opacity: 0; transform: translateY(8px); animation: slideIn .3s forwards;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .history-item .num {
+      font-size: .68rem; font-weight: 600; background: var(--accent-bg); color: var(--accent);
+      width: 22px; height: 22px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    @keyframes slideIn { to { opacity: 1; transform: translateY(0); } }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .main-layout { flex-direction: column; }
+      .timer-panel { width: 100%; flex-direction: row; gap: 10px; }
+      .timer-card  { flex: 1; }
+      .rec-panel   { width: 100%; }
+      .card { padding: 28px 22px 22px; }
+      body { padding: 24px 14px 48px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════
+     ТЕМЫ — май–август 2026
+     Чтобы добавить тему:
+     { title: "Describe ...", bullets: ["...", "..."] },
+     ═══════════════════════════════════════════════════════════ -->
+<script>
+const topics = [
+  { title: "Describe an interesting video.", bullets: ["When and where you watched it", "What it is about", "Why you watched it", "How you felt about it"] },
+  { title: "Describe a tall building you like or dislike.", bullets: ["What it is used for", "Where it is", "What it looks like", "Why you like or dislike it"] },
+  { title: "Describe an interesting building.", bullets: ["Where it is", "What it looks like", "What function it has", "Why you think it is interesting"] },
+  { title: "Describe a boring place.", bullets: ["Where it is", "Who you went there with", "What you did there", "Why you think it is a boring place"] },
+  { title: "Describe your favorite childhood friend.", bullets: ["Who he/she is", "Where you met each other", "What you often did together", "What made you like him/her"] },
+  { title: "Describe a time when you got up early.", bullets: ["When it was", "What you did", "Why you got up early", "How you felt about it"] },
+  { title: "Describe a plan that you have changed recently.", bullets: ["When this happened", "What made you change the plan", "What the new plan was", "How you felt about the change"] },
+  { title: "Describe a person who works in the medical field.", bullets: ["Who he/she is", "What he/she does", "Why he/she chose this career", "How you feel about him/her"] },
+  { title: "Describe a person who loves to grow plants.", bullets: ["Who this person is", "What he/she grows", "Where he/she grows them", "Why he/she enjoys growing plants"] },
+  { title: "Describe a new law you would like to introduce in your country.", bullets: ["What law it is", "What changes it brings", "Whether it will be popular", "How you came up with it"] },
+  { title: "Describe a famous person you would like to meet.", bullets: ["Who he/she is", "How you knew him/her", "How or where you would like to meet him/her", "Why you would like to meet him/her"] },
+  { title: "Describe your perfect job.", bullets: ["What it is", "What it includes", "What you like about it", "Why you think it is perfect"] },
+  { title: "Describe a website or app for buying/selling second-hand items.", bullets: ["What the website or app is", "What kind of items it offers", "How you used it", "Why you found it useful"] },
+  { title: "Describe a time when you had a problem using an electronic device.", bullets: ["When it happened", "Where it happened", "What the problem was", "How you solved it"] },
+  { title: "Describe a TV show or online program you watched recently.", bullets: ["What it is", "What it is about", "How often you watch it", "How you feel about it"] },
+  { title: "Describe an advertisement with a famous person in it.", bullets: ["Who the person is", "Where you can see it", "What the advertisement is about", "How you feel about it"] },
+  { title: "Describe a place you travelled to that you would recommend.", bullets: ["What it is", "Where it is", "What you saw and did there", "Why you would recommend it"] },
+  { title: "Describe a challenging technological problem you faced.", bullets: ["What the problem was", "When and where you faced it", "How challenging it was", "How you solved it"] },
+  { title: "Describe a person who is good at learning new languages.", bullets: ["How you got to know him/her", "How he/she learns a language", "What languages he/she speaks", "How you feel about him/her"] },
+  { title: "Describe a person who works in a successful company.", bullets: ["Who he/she is", "What he/she does", "What business the company does", "Why you think it is successful"] },
+  { title: "Describe a place you would like to visit in your free time.", bullets: ["Where it is", "What you will do there", "How long you will stay", "Why you would like to visit it"] },
+  { title: "Describe a food that people eat on special occasions.", bullets: ["What it is", "What the special occasion is", "How it is cooked or made", "Why people eat it on that occasion"] },
+  { title: "Describe a live sports event you watched and liked.", bullets: ["What it was", "When and where you watched it", "Who you watched it with", "Why you liked it"] },
+  { title: "Describe a time when you worked in a group or team.", bullets: ["What you did", "Who you worked with", "What problems you faced", "Why you worked in the group"] },
+  { title: "Describe a person you know who has a successful business.", bullets: ["Who this person is", "How you got to know him/her", "What business he/she does", "Why you think it is successful"] },
+  { title: "Describe your favorite city that you have visited.", bullets: ["Where it is", "How you knew it", "When you visited it", "Why it is your favourite city"] },
+  { title: "Describe an important decision that you made.", bullets: ["What the decision was", "How you made it", "What the results were", "Why it was important"] },
+  { title: "Describe a child or friend who loves drawing or painting.", bullets: ["Who he/she is", "How or when you knew him/her", "How often he/she draws or paints", "Why you think he/she loves it"] },
+  { title: "Describe a shopping mall.", bullets: ["What its name is", "Where it is", "How often you visit it", "What you usually buy there"] },
+  { title: "Describe a friend who learned something without a teacher.", bullets: ["Who he/she is", "What he/she learned", "Why he/she learned this", "Whether a teacher would have made it easier"] },
+  { title: "Describe a story (e.g. a fairy tale) you have read recently.", bullets: ["What it is about", "When you read it", "Whether you liked it", "What you learned from it"] },
+  { title: "Describe a piece of good advice that you gave to someone.", bullets: ["Who you gave the advice to", "What the advice was", "Why you gave it", "How he/she followed your advice"] },
+  { title: "Describe a foreign country you would like to work in for a short time.", bullets: ["Which country it is", "Where you got to know it", "What you will do there", "Why only for a short period"] },
+  { title: "Describe your perfect job in the future.", bullets: ["What it is", "How you knew it", "What you need to learn for it", "Why you think it is perfect"] },
+  { title: "Describe a piece of technology (not a phone) you would like to own.", bullets: ["What it is", "How much it costs", "How you knew it", "Why you would like to own it"] },
+  { title: "Describe an occasion when many people were smiling.", bullets: ["When it happened", "Who you were with", "What happened", "Why most people were smiling"] },
+  { title: "Describe a trip by bicycle, motorcycle, or car you would like to take.", bullets: ["Who you would like to go with", "Where you would like to go", "When you would like to go", "Why you would like to travel that way"] },
+  { title: "Describe a time when you felt proud of a family member.", bullets: ["When it happened", "Who the person is", "What the person did", "Why you felt proud"] },
+  { title: "Describe a movie you watched that you felt disappointed about.", bullets: ["When it was", "Why you didn't like it", "Why you decided to watch it", "Why you felt disappointed"] },
+  { title: "Describe a program or app on your computer or phone.", bullets: ["What it is", "How often you use it", "When or how you use it", "How you feel about it"] },
+  { title: "Describe a time you needed to use your imagination.", bullets: ["When it was", "Why you needed imagination", "How difficult or easy it was", "How you felt about it"] },
+  { title: "Describe a quiet place you like to go.", bullets: ["Where it is", "How you knew it", "How often you go there", "How you feel about the place"] },
+  { title: "Describe a person who makes plans a lot and is good at planning.", bullets: ["Who he/she is", "How you knew him/her", "What plans he/she makes", "How you feel about this person"] },
+  { title: "Describe an item on which you spent more than expected.", bullets: ["What it is", "How much you spent on it", "Why you bought it", "Why you spent more than expected"] },
+  { title: "Describe your favorite place in your house where you can relax.", bullets: ["Where it is", "What it is like", "What you enjoy doing there", "Why you feel relaxed there"] },
+  { title: "Describe a person who solved a problem in a smart way.", bullets: ["Who this person is", "What the problem was", "How he/she solved it", "Why you think it was smart"] },
+  { title: "Describe an occasion when you were not allowed to use your mobile phone.", bullets: ["When it was", "Where it was", "Why you were not allowed", "How you felt about it"] },
+  { title: "Describe a time when you encouraged someone to do something.", bullets: ["Who he/she is", "What you encouraged him/her to do", "How he/she reacted", "Why you encouraged him/her"] },
+  { title: "Describe a movie you watched and enjoyed recently.", bullets: ["When and where you watched it", "Who you watched it with", "What it was about", "Why you watched it"] },
+  { title: "Describe something you can't live without (not a phone).", bullets: ["What it is", "What you do with it", "How it helps you in your life", "Why you can't live without it"] },
+  { title: "Describe a book you read that you found useful.", bullets: ["What it is", "When you read it", "Why you think it is useful", "How you felt about it"] },
+];
+</script>
+
+<header>
+  <div class="badge">IELTS Speaking</div>
+  <h1>Part 2 · Card Randomizer</h1>
+  <p class="subtitle">May – August 2026 · <span id="topicCount">0</span> тем</p>
+</header>
+
+<div class="main-layout">
+
+  <div class="card-wrap">
+    <div class="card" id="card">
+      <div class="card-label">Ваша тема</div>
+      <div class="card-topic" id="topicText">
+        <span class="topic-title">Нажмите кнопку, чтобы начать →</span>
+      </div>
+      <div class="card-footer">
+        <div class="count-badge">Пройдено: <span id="doneCount">0</span> / <span id="totalCount">0</span></div>
+        <div class="part-tag">Part 2</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMER + RECORDING PANEL -->
+  <div class="timer-panel" id="timerPanel">
+
+    <!-- READ countdown (5 sec) -->
+    <div class="timer-card" id="readCard">
+      <div class="timer-phase-label">👁 Читайте</div>
+      <div class="ring-wrap">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <circle class="ring-bg"   cx="45" cy="45" r="39"/>
+          <circle class="ring-fill" id="readRing" cx="45" cy="45" r="39"
+                  stroke-dasharray="245" stroke-dashoffset="0"/>
+        </svg>
+        <div class="ring-time">
+          <span class="ring-digits" id="readDigits">0:05</span>
+          <span class="ring-sub">сек</span>
+        </div>
+      </div>
+      <div class="timer-desc" id="readDesc">Прочитайте тему</div>
+    </div>
+
+    <!-- PREP timer (1 min) -->
+    <div class="timer-card" id="prepCard">
+      <div class="timer-phase-label">📖 Подготовка</div>
+      <div class="ring-wrap">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <circle class="ring-bg"   cx="45" cy="45" r="39"/>
+          <circle class="ring-fill" id="prepRing" cx="45" cy="45" r="39"
+                  stroke-dasharray="245" stroke-dashoffset="0"/>
+        </svg>
+        <div class="ring-time">
+          <span class="ring-digits" id="prepDigits">1:00</span>
+          <span class="ring-sub">мин</span>
+        </div>
+      </div>
+      <div class="timer-desc" id="prepDesc">Ждёт чтения</div>
+    </div>
+
+    <!-- SPEAK timer (2 min) -->
+    <div class="timer-card" id="speakCard">
+      <div class="timer-phase-label">🎙 Ответ</div>
+      <div class="ring-wrap">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <circle class="ring-bg"   cx="45" cy="45" r="39"/>
+          <circle class="ring-fill" id="speakRing" cx="45" cy="45" r="39"
+                  stroke-dasharray="245" stroke-dashoffset="0"/>
+        </svg>
+        <div class="ring-time">
+          <span class="ring-digits" id="speakDigits">2:00</span>
+          <span class="ring-sub">мин</span>
+        </div>
+      </div>
+      <div class="timer-desc" id="speakDesc">Ждёт подготовки</div>
+    </div>
+
+    <!-- RECORDING -->
+    <div class="rec-panel" id="recPanel">
+      <button class="rec-btn start" id="recBtn" onclick="toggleRecording()">
+        🎤 Записать ответ
+      </button>
+      <div class="rec-status" id="recStatus">Запись не активна</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TRANSCRIPT -->
+<div class="transcript-section" id="transcriptSection">
+  <div class="transcript-box">
+    <div class="transcript-header">
+      <div class="transcript-title">📝 Транскрипция ответа</div>
+      <button class="transcript-copy" onclick="copyTranscript()">Копировать</button>
+    </div>
+    <div class="transcript-text" id="transcriptText"><em style="color:var(--muted)">Транскрипция появится здесь во время записи…</em></div>
+    <div class="transcript-note">⚠️ Работает в Chrome и Edge. Убедитесь, что разрешили доступ к микрофону.</div>
+  </div>
+</div>
+
+<div class="btn-wrap">
+  <button class="btn" id="pickBtn" onclick="pickTopic()">
+    <span class="btn-label">🎲 &nbsp;ВЫБРАТЬ ТЕМУ</span>
+    <span class="dots"><span></span><span></span><span></span></span>
+  </button>
+</div>
+
+<div class="progress-bar">
+  <div class="progress-fill" id="progressFill" style="width:0%"></div>
+</div>
+
+<div class="history-section" id="historySection" style="display:none">
+  <div class="history-title">Последние темы</div>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════
+   CONSTANTS
+════════════════════════════════════════════════════ */
+const READ_SEC  = 5;
+const PREP_SEC  = 60;
+const SPEAK_SEC = 120;
+const CIRC      = 245; // 2π × 39
+
+/* ════════════════════════════════════════════════════
+   STATE
+════════════════════════════════════════════════════ */
+let lastIndex  = -1;
+let histArr    = [];
+const MAX_HIST = 5;
+let timerInterval = null;
+let phase = 'idle';
+let remaining = 0;
+
+// Recording
+let mediaRecorder   = null;
+let audioChunks     = [];
+let recognition     = null;
+let isRecording     = false;
+let finalTranscript = '';
+let interimText     = '';
+
+/* ════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════ */
+document.getElementById('topicCount').textContent = topics.length;
+document.getElementById('totalCount').textContent = topics.length;
+
+/* ════════════════════════════════════════════════════
+   SOUND — Web Audio API beeps (no files needed)
+════════════════════════════════════════════════════ */
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function beep(freq = 880, dur = 0.15, vol = 0.4, type = 'sine') {
+  try {
+    const ctx = getAudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + dur);
+  } catch(e) {}
+}
+
+function soundStart()  { beep(660, 0.12, 0.35); setTimeout(() => beep(880, 0.12, 0.35), 140); }
+function soundPrep()   { beep(523, 0.18, 0.4);  setTimeout(() => beep(659, 0.18, 0.4),  180); setTimeout(() => beep(784, 0.22, 0.4), 360); }
+function soundSpeak()  { beep(784, 0.15, 0.45); setTimeout(() => beep(1047,0.15, 0.45), 160); setTimeout(() => beep(1319,0.25, 0.45),320); }
+function soundEnd()    {
+  // three descending tones
+  beep(880, 0.2, 0.45);
+  setTimeout(() => beep(659, 0.2, 0.45), 220);
+  setTimeout(() => beep(523, 0.35, 0.45), 440);
+}
+
+/* ════════════════════════════════════════════════════
+   TIMER HELPERS
+════════════════════════════════════════════════════ */
+function fmt(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+function setOffset(id, current, total) {
+  document.getElementById(id).style.strokeDashoffset = CIRC * (1 - current / total);
+}
+
+function setCardClass(id, cls) {
+  document.getElementById(id).className = 'timer-card ' + cls;
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+/* ── PHASE: READ (5 sec countdown) ── */
+function startRead() {
+  stopTimer();
+  phase = 'read';
+  remaining = READ_SEC;
+
+  setCardClass('readCard', 'active-read');
+  setCardClass('prepCard', '');
+  setCardClass('speakCard', '');
+  document.getElementById('readDigits').textContent  = fmt(remaining);
+  document.getElementById('prepDigits').textContent  = '1:00';
+  document.getElementById('speakDigits').textContent = '2:00';
+  document.getElementById('prepDesc').textContent    = 'Ждёт чтения';
+  document.getElementById('speakDesc').textContent   = 'Ждёт подготовки';
+  setOffset('readRing',  READ_SEC,  READ_SEC);
+  setOffset('prepRing',  PREP_SEC,  PREP_SEC);
+  setOffset('speakRing', SPEAK_SEC, SPEAK_SEC);
+
+  soundStart();
+
+  timerInterval = setInterval(() => {
+    remaining--;
+    document.getElementById('readDigits').textContent = fmt(remaining);
+    setOffset('readRing', remaining, READ_SEC);
+    if (remaining <= 0) { stopTimer(); startPrep(); }
+  }, 1000);
+}
+
+/* ── PHASE: PREP (1 min) ── */
+function startPrep() {
+  phase = 'prep';
+  remaining = PREP_SEC;
+
+  setCardClass('readCard', 'done-phase');
+  setCardClass('prepCard', 'active-prep');
+  document.getElementById('readDesc').textContent   = '✓ Готово';
+  document.getElementById('prepDesc').textContent   = 'Готовьтесь к ответу';
+  document.getElementById('prepDigits').textContent = fmt(remaining);
+  setOffset('prepRing', remaining, PREP_SEC);
+
+  soundPrep();
+
+  timerInterval = setInterval(() => {
+    remaining--;
+    document.getElementById('prepDigits').textContent = fmt(remaining);
+    setOffset('prepRing', remaining, PREP_SEC);
+    if (remaining <= 0) { stopTimer(); startSpeak(); }
+  }, 1000);
+}
+
+/* ── PHASE: SPEAK (2 min) ── */
+function startSpeak() {
+  phase = 'speak';
+  remaining = SPEAK_SEC;
+
+  setCardClass('prepCard', 'done-phase');
+  setCardClass('speakCard', 'active-speak');
+
+  const sc = document.getElementById('speakCard');
+  sc.classList.add('pulse');
+  sc.addEventListener('animationend', () => sc.classList.remove('pulse'), { once: true });
+
+  document.getElementById('prepDesc').textContent    = '✓ Готово';
+  document.getElementById('speakDesc').textContent   = 'Говорите!';
+  document.getElementById('speakDigits').textContent = fmt(remaining);
+  setOffset('speakRing', remaining, SPEAK_SEC);
+
+  // show recording panel
+  document.getElementById('recPanel').classList.add('visible');
+
+  soundSpeak();
+
+  timerInterval = setInterval(() => {
+    remaining--;
+    document.getElementById('speakDigits').textContent = fmt(remaining);
+    setOffset('speakRing', remaining, SPEAK_SEC);
+    if (remaining <= 0) {
+      stopTimer();
+      phase = 'done';
+      setCardClass('speakCard', 'done-phase');
+      document.getElementById('speakDesc').textContent = '✓ Время вышло';
+      document.getElementById('speakDigits').textContent = '0:00';
+      soundEnd();
+      stopRecording();
+    }
+  }, 1000);
+}
+
+/* ════════════════════════════════════════════════════
+   RECORDING + TRANSCRIPTION
+════════════════════════════════════════════════════ */
+function setupSpeechRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+
+  const r = new SR();
+  r.continuous = true;
+  r.interimResults = true;
+  r.lang = 'en-US';
+
+  r.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalTranscript += t + ' ';
+      else interim = t;
+    }
+    interimText = interim;
+    renderTranscript();
+  };
+
+  r.onerror = (e) => {
+    if (e.error !== 'no-speech') {
+      document.getElementById('recStatus').textContent = 'Ошибка: ' + e.error;
+    }
+  };
+
+  r.onend = () => {
+    // auto-restart while still recording
+    if (isRecording) { try { r.start(); } catch(e) {} }
+  };
+
+  return r;
+}
+
+function renderTranscript() {
+  const box = document.getElementById('transcriptText');
+  const txt = finalTranscript + (interimText ? `<span class="interim">${interimText}</span>` : '');
+  box.innerHTML = txt || '<em style="color:var(--muted)">Говорите — текст появится здесь…</em>';
+  document.getElementById('transcriptSection').classList.add('visible');
+}
+
+async function toggleRecording() {
+  if (isRecording) stopRecording();
+  else await startRecording();
+}
+
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+    // MediaRecorder for audio download
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      a.href = url; a.download = 'ielts-answer.webm'; a.click();
+    };
+    mediaRecorder.start();
+
+    // Speech recognition
+    finalTranscript = '';
+    interimText = '';
+    recognition = setupSpeechRecognition();
+    if (recognition) recognition.start();
+
+    isRecording = true;
+    document.getElementById('recBtn').className = 'rec-btn stop';
+    document.getElementById('recBtn').innerHTML = '<div class="rec-dot"></div> Остановить запись';
+    document.getElementById('recStatus').textContent = '● Идёт запись…';
+    document.getElementById('transcriptSection').classList.add('visible');
+
+  } catch(e) {
+    document.getElementById('recStatus').textContent = 'Нет доступа к микрофону';
+  }
+}
+
+function stopRecording() {
+  if (!isRecording) return;
+  isRecording = false;
+
+  if (recognition)    { try { recognition.stop(); } catch(e) {} recognition = null; }
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+
+  document.getElementById('recBtn').className = 'rec-btn start';
+  document.getElementById('recBtn').innerHTML = '🎤 Записать ответ';
+  document.getElementById('recStatus').textContent = 'Запись остановлена — файл скачан';
+  interimText = '';
+  renderTranscript();
+}
+
+function copyTranscript() {
+  const text = document.getElementById('transcriptText').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.transcript-copy');
+    btn.textContent = '✓ Скопировано';
+    setTimeout(() => btn.textContent = 'Копировать', 2000);
+  });
+}
+
+/* ════════════════════════════════════════════════════
+   TOPIC LOGIC
+════════════════════════════════════════════════════ */
+function getRandomIndex() {
+  if (topics.length === 1) return 0;
+  let idx;
+  do { idx = Math.floor(Math.random() * topics.length); } while (idx === lastIndex);
+  return idx;
+}
+
+function renderFull(t) {
+  document.getElementById('topicText').innerHTML =
+    `<span class="topic-title">${t.title}</span>
+     <ul class="topic-bullets">${t.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`;
+}
+
+function renderTitleOnly(t) {
+  document.getElementById('topicText').innerHTML =
+    `<span class="topic-title">${t.title}</span>`;
+}
+
+async function pickTopic() {
+  stopTimer();
+  stopRecording();
+
+  const btn      = document.getElementById('pickBtn');
+  const el       = document.getElementById('topicText');
+  const finalIdx = getRandomIndex();
+  const final    = topics[finalIdx];
+  const pool     = topics.filter((_, i) => i !== finalIdx);
+
+  btn.classList.add('spinning');
+  btn.disabled = true;
+
+  // hide rec panel & reset
+  document.getElementById('recPanel').classList.remove('visible');
+  document.getElementById('recBtn').className = 'rec-btn start';
+  document.getElementById('recBtn').innerHTML = '🎤 Записать ответ';
+  document.getElementById('recStatus').textContent = 'Запись не активна';
+
+  const steps = 5 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < steps; i++) {
+    el.classList.add('flash');
+    await delay(55);
+    renderTitleOnly(pool[Math.floor(Math.random() * pool.length)]);
+    el.classList.remove('flash');
+    await delay(85 + i * 22);
+  }
+
+  el.classList.add('flash');
+  await delay(80);
+  renderFull(final);
+  el.classList.remove('flash');
+
+  btn.classList.remove('spinning');
+  btn.disabled = false;
+
+  lastIndex = finalIdx;
+  histArr.unshift(final.title);
+  if (histArr.length > MAX_HIST) histArr.pop();
+
+  document.getElementById('doneCount').textContent = histArr.length;
+  document.getElementById('progressFill').style.width =
+    `${Math.min(100, Math.round(histArr.length / topics.length * 100))}%`;
+
+  renderHistory();
+
+  const card = document.getElementById('card');
+  card.style.transform = 'scale(1.012)';
+  setTimeout(() => card.style.transform = '', 220);
+
+  // show timer panel and start read phase
+  document.getElementById('timerPanel').classList.add('visible');
+  startRead();
+}
+
+function renderHistory() {
+  const section = document.getElementById('historySection');
+  const list    = document.getElementById('historyList');
+  section.style.display = histArr.length ? 'block' : 'none';
+  list.innerHTML = histArr.map((t, i) =>
+    `<div class="history-item" style="animation-delay:${i*40}ms">
+       <div class="num">${i + 1}</div><span>${t}</span>
+     </div>`
+  ).join('');
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+</script>
+
+</body>
+</html>
